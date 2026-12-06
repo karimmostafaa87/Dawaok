@@ -94,6 +94,17 @@ All rights reserved.
     </div>
 
     <div class="card">
+      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📱 رقم واتساب الأسرة</div>
+      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">اكتب رقم الواتساب اللي توصله رسالة "تم تناول الدواء" على طول، بدل ما تختار من الكونتاكتس كل مرة.</p>
+      <input type="tel" id="waNumberInput" inputmode="numeric" placeholder="مثال: 201012345678" />
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="saveWaNumber()">حفظ الرقم</button>
+        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="clearWaNumber()">مسح الرقم</button>
+      </div>
+      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">اكتبه بالكود الدولي من غير + ومن غير مسافات.</p>
+    </div>
+
+    <div class="card">
       <div style="font-size:21px; font-weight:900; margin-bottom:8px;">💾 نسخة احتياطية</div>
       <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">نزّل نسخة من الأدوية على الموبايل، وارجعها في أي وقت لو البيانات ضاعت.</p>
       <div style="display:flex; gap:10px;">
@@ -346,7 +357,7 @@ All rights reserved.
 
     document.getElementById('sendWaBtn').onclick = () => {
       closeWaModal();
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(waLink(msg), '_blank');
     };
     document.getElementById('waModal').classList.remove('hidden');
   }
@@ -386,6 +397,29 @@ All rights reserved.
     renderSeniorHome();
   }
 
+  var WA_KEY = 'dawaok_wa_number';
+  function waNumber() {
+    try { return (localStorage.getItem(WA_KEY) || '').replace(/[^0-9]/g, ''); } catch (e) { return ''; }
+  }
+  function saveWaNumber() {
+    var el = document.getElementById('waNumberInput');
+    var n = (el.value || '').replace(/[^0-9]/g, '');
+    if (n.length < 8) { alert('اكتب الرقم بالكود الدولي، مثال: 201012345678'); return; }
+    try { localStorage.setItem(WA_KEY, n); } catch (e) {}
+    el.value = n;
+    alert('تم حفظ الرقم ✅');
+  }
+  function clearWaNumber() {
+    try { localStorage.removeItem(WA_KEY); } catch (e) {}
+    var el = document.getElementById('waNumberInput');
+    if (el) el.value = '';
+  }
+  function waLink(text) {
+    var n = waNumber();
+    return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text)
+             : 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
+
   function showAdmin() {
     currentMode = 'ADMIN';
     document.getElementById('headerTitle').textContent = 'لوحة تحكم العائلة';
@@ -393,6 +427,8 @@ All rights reserved.
     document.getElementById('seniorView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
     document.getElementById('addView').classList.add('hidden');
+    var waEl = document.getElementById('waNumberInput');
+    if (waEl) waEl.value = waNumber();
     renderAdminList();
   }
 
