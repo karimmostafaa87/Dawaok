@@ -33,7 +33,7 @@ All rights reserved.
     .ico { width: 22px; height: 22px; flex-shrink: 0; }
     .time-badge { background: #E6F4F1; color: #0F766E; border-radius: 12px; padding: 8px 14px; font-size: 22px; font-weight: 900; white-space: nowrap; flex-shrink: 0; }
     .med-img-box { width: 100%; height: 220px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; margin: 14px 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .med-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .med-img-box img { width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; }
     .med-title { font-size: 32px; font-weight: 900; text-align: center; margin: 8px 0 4px; color: #0F172A; }
     .med-inst { font-size: 24px; font-weight: 700; text-align: center; color: #334155; margin: 0; }
     .hidden { display: none !important; }
@@ -41,7 +41,7 @@ All rights reserved.
     input, select { width: 100%; padding: 14px; font-size: 20px; font-weight: 700; border: 1.5px solid #CBD5E1; border-radius: 12px; background: #FFFFFF; color: #0F172A; }
     input:focus, select:focus { outline: none; border-color: #1B873F; box-shadow: 0 0 0 4px rgba(27,135,63,0.12); }
     .med-item { border: 1px solid #E2E8F0; border-radius: 16px; padding: 12px; margin-bottom: 12px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
-    .med-item.low-stock { border-color: #FCA5A5; background: #FEF2F2; }
+    .med-item.low-stock { border-color: #FDBA74; background: #FFF7ED; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-box { background: #FFFFFF; border: none; border-radius: 22px; padding: 22px; width: 100%; max-width: 460px; text-align: center; box-shadow: 0 24px 60px rgba(15,23,42,0.3); }
     .btn-danger { background: #FFFFFF; color: #B91C1C; border: 1.5px solid #FCA5A5; border-radius: 14px; font-weight: 800; cursor: pointer; }
@@ -95,14 +95,14 @@ All rights reserved.
       <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">الرقم اللي توصله رسالة "تم تناول الدواء" كل مرة، عشان تتأكد إن الجرعة اتاخدت فعلًا.</p>
       <div style="display:flex; gap:8px; align-items:stretch;">
         <select id="waCountry" style="max-width:140px; padding:12px; font-size:17px; font-weight:800; border:1.5px solid #CBD5E1; border-radius:12px; background:#FFFFFF; direction:ltr; text-align:center; unicode-bidi:isolate;">
-          <option value="20" selected>مصر +20</option>
-          <option value="216">تونس +216</option>
-          <option value="966">السعودية +966</option>
-          <option value="971">الإمارات +971</option>
-          <option value="965">الكويت +965</option>
-          <option value="974">قطر +974</option>
-          <option value="962">الأردن +962</option>
-          <option value="1">أمريكا +1</option>
+          <option value="20" selected>+20 مصر</option>
+          <option value="216">+216 تونس</option>
+          <option value="966">+966 السعودية</option>
+          <option value="971">+971 الإمارات</option>
+          <option value="965">+965 الكويت</option>
+          <option value="974">+974 قطر</option>
+          <option value="962">+962 الأردن</option>
+          <option value="1">+1 أمريكا</option>
         </select>
         <input type="tel" id="waAdminInput" inputmode="numeric" placeholder="1012345678" style="flex:1; min-width:0;" />
       </div>
@@ -140,24 +140,50 @@ All rights reserved.
   <!-- 3. نموذج إضافة دواء -->
   <section id="addView" class="hidden">
     <h2 style="margin-top:0;">إضافة دواء جديد</h2>
-    <label>📸 صورة علبة الدواء (اضغط للتصوير):</label>
-    <input type="file" id="medPhotoInput" accept="image/*" capture="environment" onchange="previewPhoto(event)" />
+    <label>صورة علبة الدواء:</label>
+    <input type="file" id="medPhotoInput" accept="image/*" capture="environment" class="hidden" onchange="previewPhoto(event)" />
+    <button type="button" class="btn-outline" style="width:100%; min-height:60px; font-size:19px; display:flex; align-items:center; justify-content:center; gap:10px;" onclick="document.getElementById('medPhotoInput').click()">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span id="photoBtnText">التقط صورة علبة الدواء</span>
+    </button>
     <div id="photoPreview" class="med-img-box hidden" style="height:150px;"></div>
 
     <label>اسم الدواء:</label>
     <input type="text" id="medNameInput" placeholder="مثال: حبة الضغط" />
 
     <label>تعليمات الجرعة:</label>
-    <select id="medInstSelect">
-      <option value="بعد الفطار">بعد الفطار</option>
-      <option value="قبل الأكل">قبل الأكل</option>
-      <option value="بعد الغداء">بعد الغداء</option>
-      <option value="بعد العشاء">بعد العشاء</option>
-      <option value="على الريق">على الريق</option>
-    </select>
+    <div style="display:flex; gap:10px;">
+      <div style="flex:1; min-width:0;">
+        <label for="medQtySelect" style="margin:0 0 6px; font-size:16px; font-weight:800; color:#334155;">الكمية</label>
+        <select id="medQtySelect" onchange="updateInstPreview()">
+          <option value="قرص واحد">قرص واحد</option>
+          <option value="نصف قرص">نصف قرص</option>
+          <option value="قرصين">قرصين</option>
+          <option value="ملعقة صغيرة">ملعقة صغيرة</option>
+          <option value="ملعقة كبيرة">ملعقة كبيرة</option>
+          <option value="10 نقط">10 نقط</option>
+          <option value="بخة واحدة">بخة واحدة</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:0;">
+        <label for="medWhenSelect" style="margin:0 0 6px; font-size:16px; font-weight:800; color:#334155;">التوقيت مع الأكل</label>
+        <select id="medWhenSelect" onchange="updateInstPreview()">
+          <option value="بعد الفطار">بعد الفطار</option>
+          <option value="قبل الفطار">قبل الفطار</option>
+          <option value="قبل الغداء">قبل الغداء</option>
+          <option value="بعد الغداء">بعد الغداء</option>
+          <option value="قبل العشاء">قبل العشاء</option>
+          <option value="بعد العشاء">بعد العشاء</option>
+          <option value="على الريق">على الريق</option>
+          <option value="قبل النوم">قبل النوم</option>
+          <option value="في أي وقت">في أي وقت</option>
+        </select>
+      </div>
+    </div>
+    <div id="instPreview" style="margin-top:10px; font-size:19px; font-weight:900; color:#0F766E; background:#E6F4F1; border-radius:12px; padding:12px; text-align:center;">قرص واحد — بعد الفطار</div>
 
     <label>موعد الجرعة:</label>
-    <input type="time" id="medTimeInput" value="09:00" />
+    <select id="medTimeInput" onchange="updateTimeLabel()"></select>
 
     <label>التكرار:</label>
     <select id="medIntervalSelect">
@@ -192,16 +218,19 @@ All rights reserved.
 <!-- نافذة مشاركة واتساب بعد أخذ الدواء -->
 <div id="waModal" class="modal-overlay hidden">
   <div class="modal-box">
-    <h2 style="color:#1B873F; font-size:28px; margin-top:0;">بارك الله في صحتك ✓</h2>
-    <p style="font-size:22px; font-weight:700;">تم تسجيل الجرعة بنجاح. هل تريد إرسال رسالة طمأنة للعائلة على واتساب؟</p>
+    <div style="margin:0 auto 10px; width:72px; height:72px; border-radius:50%; background:#E8F5EE; display:flex; align-items:center; justify-content:center;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1B873F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h2 style="color:#1B873F; font-size:26px; margin:0 0 8px;">بارك الله في صحتك</h2>
+    <p style="font-size:19px; font-weight:700; line-height:1.6; margin:0;">تم تسجيل الجرعة. جاري فتح واتساب لإبلاغ ابنك...</p>
     <div id="waSendBtns"></div>
-    <button class="btn-outline" style="width:100%; margin-top:12px;" onclick="closeWaModal()">إغلاق</button>
+    <button style="background:none; border:none; color:#64748B; font-size:16px; font-weight:800; text-decoration:underline; margin-top:14px; padding:8px; cursor:pointer;" onclick="closeWaModal()">إغلاق</button>
   </div>
 </div>
 
 <!-- شاشة التنبيه الصوتي العاجل -->
 <div id="alarmScreen" class="alarm-screen hidden">
-  <h1 style="color:#B91C1C; font-size:30px; margin:10px 0;">⏰ حان الآن موعد الدواء</h1>
+  <h1 style="color:#B91C1C; font-size:30px; margin:10px 0; display:flex; align-items:center; justify-content:center; gap:8px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg>حان الآن موعد الدواء</h1>
   <div class="med-img-box" id="alarmImgBox" style="height:260px;">💊</div>
   <div>
     <div class="med-title" id="alarmMedName" style="font-size:36px;">اسم الدواء</div>
@@ -295,8 +324,47 @@ All rights reserved.
   }
 
   /* ============ أدوات عامة ============ */
+  function arabicClock(d) {
+    var h = d.getHours(), m = d.getMinutes(), suffix = h < 12 ? 'ص' : 'م';
+    var hh = h % 12; if (hh === 0) { hh = 12; }
+    return (hh < 10 ? '0' : '') + hh + ':' + (m < 10 ? '0' : '') + m + ' ' + suffix;
+  }
+
   function formatArabicTime(timestamp) {
-    return new Date(timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    return arabicClock(new Date(timestamp));
+  }
+
+  function buildTimeOptions() {
+    var sel = document.getElementById('medTimeInput');
+    if (!sel || sel.options.length) { return; }
+    var html = '';
+    for (var h = 0; h < 24; h++) {
+      for (var m = 0; m < 60; m += 15) {
+        var d = new Date();
+        d.setHours(h, m, 0, 0);
+        var val = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+        html += '<option value="' + val + '"' + (val === '09:00' ? ' selected' : '') + '>' + arabicClock(d) + '</option>';
+      }
+    }
+    sel.innerHTML = html;
+  }
+
+  function updateTimeLabel() {
+    var el = document.getElementById('medTimeInput');
+    var out = document.getElementById('medTimeArabic');
+    if (!el || !out) { return; }
+    var parts = (el.value || '09:00').split(':');
+    var d = new Date();
+    d.setHours(Number(parts[0] || 0), Number(parts[1] || 0), 0, 0);
+    out.textContent = arabicClock(d);
+  }
+
+  function updateInstPreview() {
+    var q = document.getElementById('medQtySelect');
+    var w = document.getElementById('medWhenSelect');
+    var out = document.getElementById('instPreview');
+    if (!q || !w || !out) { return; }
+    out.textContent = q.value + ' — ' + w.value;
   }
 
   function calculateNextTrigger(timeStr, intervalHours, fromNow = false) {
@@ -343,7 +411,7 @@ All rights reserved.
     document.getElementById('nextMedInst').textContent = next.instruction;
     document.getElementById('nextMedImgBox').innerHTML = next.image
       ? `<img src="${next.image}" alt="${next.name}" />`
-      : '<span style="font-size:90px;">💊</span>';
+      : '<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><path d="M12 7.5v9"/></svg>';
   }
 
   function speakNextMed() {
@@ -376,15 +444,21 @@ All rights reserved.
     var box = document.getElementById('waSendBtns');
     box.innerHTML = '';
     var adminNum = waAdminNumber();
+    var link = waLinkFor(adminNum, msg);
     var btn = document.createElement('button');
     btn.className = 'btn-wa';
-    btn.textContent = adminNum ? '📲 إرسال للمسؤول على واتساب' : '📲 إرسال على واتساب الآن';
-    btn.onclick = function () { closeWaModal(); window.open(waLinkFor(adminNum, msg), '_blank'); };
+    btn.style.fontSize = '20px';
+    btn.innerHTML = WA_ICON + (adminNum ? 'إرسال للمسؤول على واتساب' : 'إرسال على واتساب الآن');
+    btn.onclick = function () { closeWaModal(); window.open(link, '_blank'); };
     box.appendChild(btn);
     document.getElementById('waModal').classList.remove('hidden');
+    clearTimeout(waAutoTimer);
+    waAutoTimer = setTimeout(function () { window.open(link, '_blank'); }, 1000);
   }
 
-  function closeWaModal() { document.getElementById('waModal').classList.add('hidden'); }
+  var waAutoTimer = null;
+  var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:26px;height:26px;flex-shrink:0;"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .9.9-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/><path d="M16.9 14.1c-.3-.1-1.6-.8-1.9-.9-.3-.1-.5-.1-.6.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.6-1.4-1.9-.1-.3 0-.4.1-.5.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.6-.9-2.1-.2-.6-.5-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.7 1.2 2.9.1.2 1.9 3 4.7 4.1.7.3 1.2.5 1.6.6.7.2 1.3.2 1.7.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.2-.2-.2-.5-.4z"/></svg>';
+  function closeWaModal() { clearTimeout(waAutoTimer); document.getElementById('waModal').classList.add('hidden'); }
 
   function toggleMode() {
     if (currentMode === 'SENIOR') {
@@ -503,6 +577,13 @@ All rights reserved.
     tempImageBase64 = null;
     document.getElementById('medNameInput').value = '';
     document.getElementById('photoPreview').classList.add('hidden');
+    document.getElementById('medPhotoInput').value = '';
+    var pbt = document.getElementById('photoBtnText');
+    if (pbt) { pbt.textContent = 'التقط صورة علبة الدواء'; }
+    document.getElementById('medQtySelect').value = 'قرص واحد';
+    document.getElementById('medWhenSelect').value = 'بعد الفطار';
+    updateInstPreview();
+    updateTimeLabel();
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('addView').classList.remove('hidden');
   }
@@ -524,6 +605,8 @@ All rights reserved.
         const box = document.getElementById('photoPreview');
         box.innerHTML = `<img src="${tempImageBase64}" />`;
         box.classList.remove('hidden');
+        const pbt = document.getElementById('photoBtnText');
+        if (pbt) { pbt.textContent = 'تغيير الصورة'; }
       };
       img.src = evt.target.result;
     };
@@ -533,7 +616,7 @@ All rights reserved.
   function saveMedication() {
     const name = document.getElementById('medNameInput').value.trim();
     if (!name) { alert('يرجى كتابة اسم الدواء'); return; }
-    const instruction = document.getElementById('medInstSelect').value;
+    const instruction = document.getElementById('medQtySelect').value + ' — ' + document.getElementById('medWhenSelect').value;
     const time = document.getElementById('medTimeInput').value;
     const interval = Number(document.getElementById('medIntervalSelect').value);
     const stock = Number(document.getElementById('medStockInput').value) || 30;
@@ -560,7 +643,11 @@ All rights reserved.
     }
     list.innerHTML = meds.map(m => {
       const dosesPerDay = dosesPerDayOf(m);
-      const isLow = Math.floor(m.stock / dosesPerDay) <= 3;
+      const isLow = m.stock < 5;
+      const stockColor = m.stock === 0 ? '#B91C1C' : (m.stock < 5 ? '#EA580C' : '#0F172A');
+      const stockText = m.stock === 0
+        ? 'خلص المخزون — لازم علبة جديدة'
+        : (m.stock < 5 ? `المخزون: ${m.stock} قرص (قرب يخلص)` : `المخزون: ${m.stock} قرص`);
       return `
         <div class="med-item ${isLow ? 'low-stock' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -568,11 +655,11 @@ All rights reserved.
             <span style="font-weight:800; color:#1B873F;">${formatArabicTime(m.nextTrigger)}</span>
           </div>
           <div style="font-size:18px; margin:6px 0;">${m.instruction}</div>
-          <div style="font-weight:800; color:${isLow ? '#B91C1C' : '#000'};">
-            ${isLow ? `⚠️ أوشك على النفاد! متبقي ${m.stock} قرص` : `المخزون: ${m.stock} قرص`}
+          <div style="font-weight:900; color:${stockColor};">
+            ${stockText}
           </div>
           <div style="display:flex; gap:8px; margin-top:10px;">
-            <button class="btn-outline" style="flex:1; font-size:16px;" onclick="triggerAlarm(${m.id})">🔔 تجربة المنبه</button>
+            <button class="btn-outline" style="flex:1; font-size:16px;" onclick="triggerAlarm(${m.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> تجربة المنبه</button>
             <button class="btn-outline" style="color:#DC2626; border-color:#DC2626; font-size:16px;" onclick="deleteMed(${m.id})">حذف</button>
           </div>
         </div>
@@ -581,6 +668,8 @@ All rights reserved.
   }
 
   function deleteMed(id) {
+    var target = meds.find(m => m.id === id);
+    if (!confirm('متأكد إنك عايز تحذف دواء "' + (target ? target.name : '') + '"؟ مش هينفع ترجعه.')) { return; }
     meds = meds.filter(m => m.id !== id);
     saveToStorage();
     renderAdminList();
@@ -594,7 +683,7 @@ All rights reserved.
     document.getElementById('alarmMedInst').textContent = med.instruction;
     document.getElementById('alarmImgBox').innerHTML = med.image
       ? `<img src="${med.image}" />`
-      : '<span style="font-size:110px;">💊</span>';
+      : '<svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><path d="M12 7.5v9"/></svg>';
     document.getElementById('alarmScreen').classList.remove('hidden');
 
     const phrase = `حان الآن موعد ${med.name}، ${med.instruction}`;
@@ -890,6 +979,7 @@ All rights reserved.
     if (due) triggerAlarm(due.id);
   }, 15000);
 
+  buildTimeOptions();
   renderSeniorHome();
 
   // تسجيل service worker عشان التطبيق يفتح من غير إنترنت
