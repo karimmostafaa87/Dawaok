@@ -1,3 +1,7 @@
+<!--
+Copyright (c) 2026 Karim Mostafa
+All rights reserved.
+-->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,6 +10,13 @@
   <meta name="theme-color" content="#1B873F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="دواؤك" />
+  <meta name="apple-mobile-web-app-title" content="دواؤك" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon-180.png" />
   <title>دواؤك - Dawaok</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; }
@@ -18,7 +29,7 @@
     .btn-green:active { transform: scale(0.98); }
     .btn-voice { background: #F3F4F6; color: #000; border: 2.5px solid #000; border-radius: 14px; width: 100%; min-height: 62px; font-size: 21px; font-weight: 800; cursor: pointer; margin-bottom: 14px; }
     .card { border: 3px solid #000; border-radius: 20px; padding: 16px; background: #F8FAFC; margin-bottom: 16px; }
-    .time-badge { background: #FEF3C7; border: 2px solid #000; border-radius: 10px; padding: 6px 12px; font-size: 22px; font-weight: 900; }
+    .time-badge { background: #FEF3C7; border: 2px solid #000; border-radius: 10px; padding: 6px 12px; font-size: 22px; font-weight: 900; white-space: nowrap; flex-shrink: 0; }
     .med-img-box { width: 100%; height: 220px; background: #FFF; border: 2px solid #CBD5E1; border-radius: 14px; margin: 14px 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .med-img-box img { width: 100%; height: 100%; object-fit: cover; }
     .med-title { font-size: 32px; font-weight: 900; text-align: center; margin: 8px 0 4px; }
@@ -32,6 +43,10 @@
     .modal-box { background: #FFF; border: 3px solid #000; border-radius: 20px; padding: 20px; width: 100%; max-width: 460px; text-align: center; }
     .btn-wa { background: #25D366; color: #FFF; border: none; border-radius: 14px; width: 100%; min-height: 68px; font-size: 22px; font-weight: 900; cursor: pointer; margin-top: 12px; }
     .alarm-screen { position: fixed; inset: 0; background: #FFF; z-index: 1000; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+    .app-credit { direction: ltr; text-align: center; font-size: 13px; line-height: 1.8; color: #6B7280; margin: 22px 0 10px; }
+    .app-credit a { color: #6B7280; text-decoration: none; }
+    #noticeBar { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 2000; background: #111827; color: #FFF; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 700; line-height: 1.6; box-shadow: 0 6px 18px rgba(0,0,0,0.3); }
+    #noticeBar button { margin-top: 10px; width: 100%; background: #FFF; color: #000; border: none; border-radius: 10px; min-height: 44px; font-size: 17px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -70,6 +85,28 @@
   <section id="adminView" class="hidden">
     <button class="btn-green" style="min-height:62px; font-size:22px; margin-bottom:16px;" onclick="showAddForm()">+ إضافة دواء جديد بالكاميرا</button>
     <div id="medsList"></div>
+
+    <div class="card">
+      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📅 تنبيه على تقويم الموبايل</div>
+      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">بينزّل ملف تقويم فيه ميعاد كل جرعة لكل دواء. ضيفه مرة واحدة على تليفون الوالد، والتليفون نفسه يرن في الميعاد حتى لو التطبيق مقفول.</p>
+      <button class="btn-outline" style="width:100%; min-height:60px; font-size:20px;" onclick="exportICS()">نزّل ملف التقويم (dawaok.ics)</button>
+      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">العدد محسوب من مخزون كل علبة: لو العلبة فيها ٣٠ قرص وجرعة واحدة في اليوم، التقويم بيغطي ٣٠ يوم.</p>
+    </div>
+
+    <div class="card">
+      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">💾 نسخة احتياطية</div>
+      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">نزّل نسخة من الأدوية على الموبايل، وارجعها في أي وقت لو البيانات ضاعت.</p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="exportBackup()">تصدير نسخة</button>
+        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="pickBackupFile()">استرجاع نسخة</button>
+      </div>
+      <input type="file" id="backupInput" accept="application/json,.json,text/plain" class="hidden" onchange="importBackup(event)" />
+    </div>
+
+    <div class="app-credit">
+      <div>Created by Karim Mostafa</div>
+      <div><a href="mailto:Karimmostafaa87@gmail.com">Karimmostafaa87@gmail.com</a></div>
+    </div>
   </section>
 
   <!-- 3. نموذج إضافة دواء -->
@@ -145,17 +182,91 @@
   <button class="btn-green" onclick="confirmAlarmDose()">أخذت الدواء الآن ✓</button>
 </div>
 
+<!-- شريط الرسائل -->
+<div id="noticeBar" class="hidden">
+  <span id="noticeText"></span>
+  <button onclick="hideNotice()">تمام</button>
+</div>
+
 <script>
-  let meds = JSON.parse(localStorage.getItem('dawaok_meds') || '[]');
+  var STORAGE_KEY = 'dawaok_meds';
+  var noticeTimer = null;
+
+  let meds = loadFromStorage();
   let currentMode = 'SENIOR';
   let tempImageBase64 = null;
   let activeAlarmMedId = null;
   let speechTimer = null;
 
-  function saveToStorage() {
-    localStorage.setItem('dawaok_meds', JSON.stringify(meds));
+  /* ============ الرسائل ============ */
+  function showNotice(text, autoHide) {
+    var bar = document.getElementById('noticeBar');
+    if (!bar) { return; }
+    document.getElementById('noticeText').textContent = text;
+    bar.classList.remove('hidden');
+    clearTimeout(noticeTimer);
+    if (autoHide) {
+      noticeTimer = setTimeout(hideNotice, 7000);
+    }
   }
 
+  function hideNotice() {
+    clearTimeout(noticeTimer);
+    var bar = document.getElementById('noticeBar');
+    if (bar) { bar.classList.add('hidden'); }
+  }
+
+  /* ============ التخزين ============ */
+  function loadFromStorage() {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      setTimeout(function () {
+        showNotice('⚠️ المتصفح بيمنع قراءة البيانات المحفوظة. الأدوية مش هتظهر.');
+      }, 0);
+      return [];
+    }
+    if (!raw) { return []; }
+    var parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      setTimeout(function () {
+        showNotice('⚠️ البيانات المحفوظة تالفة ومقدرتش أقرأها. لو عندك نسخة احتياطية ارجعها.');
+      }, 0);
+      return [];
+    }
+    if (!Array.isArray(parsed)) {
+      setTimeout(function () {
+        showNotice('⚠️ البيانات المحفوظة شكلها غلط ومقدرتش أقرأها.');
+      }, 0);
+      return [];
+    }
+    return parsed.filter(function (m) { return m && typeof m.name === 'string'; });
+  }
+
+  function saveToStorage() {
+    var payload;
+    try {
+      payload = JSON.stringify(meds);
+      localStorage.setItem(STORAGE_KEY, payload);
+      return true;
+    } catch (e) {
+      // محاولة تانية: من غير صور، عشان الأدوية نفسها متضيعش
+      try {
+        meds.forEach(function (m) { m.image = null; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(meds));
+        showNotice('⚠️ ذاكرة الموبايل امتلت. حفظت الأدوية من غير الصور عشان مفيش مساحة. نزّل نسخة احتياطية.');
+        return true;
+      } catch (e2) {
+        showNotice('❌ مقدرتش أحفظ التغيير. ذاكرة المتصفح امتلت أو بيمنع الحفظ. نزّل نسخة احتياطية من لوحة الابن.');
+        return false;
+      }
+    }
+  }
+
+  /* ============ أدوات عامة ============ */
   function formatArabicTime(timestamp) {
     return new Date(timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
   }
@@ -174,6 +285,10 @@
     return target.getTime();
   }
 
+  function dosesPerDayOf(med) {
+    return Number(med.interval) == 8 ? 3 : (Number(med.interval) == 12 ? 2 : 1);
+  }
+
   function speakArabic(text) {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -184,6 +299,7 @@
     }
   }
 
+  /* ============ الشاشات ============ */
   function renderSeniorHome() {
     meds.sort((a, b) => a.nextTrigger - b.nextTrigger);
     const next = meds[0];
@@ -222,7 +338,7 @@
     renderSeniorHome();
 
     const timeNow = formatArabicTime(Date.now());
-    const dosesPerDay = med.interval == 8 ? 3 : (med.interval == 12 ? 2 : 1);
+    const dosesPerDay = dosesPerDayOf(med);
     const daysLeft = Math.floor(med.stock / dosesPerDay);
     const warning = daysLeft <= 3
       ? `\n⚠️ تنبيه للأسرة: متبقي في العلبة ${med.stock} قرص فقط (يكفي أقل من 3 أيام)، يرجى شراء علبة جديدة.`
@@ -341,7 +457,7 @@
       return;
     }
     list.innerHTML = meds.map(m => {
-      const dosesPerDay = m.interval == 8 ? 3 : (m.interval == 12 ? 2 : 1);
+      const dosesPerDay = dosesPerDayOf(m);
       const isLow = Math.floor(m.stock / dosesPerDay) <= 3;
       return `
         <div class="med-item ${isLow ? 'low-stock' : ''}">
@@ -395,6 +511,275 @@
     }
   }
 
+  /* ============ تنزيل الملفات ============ */
+  function downloadFile(filename, content, mime) {
+    try {
+      const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        if (a.parentNode) { a.parentNode.removeChild(a); }
+      }, 10000);
+      return true;
+    } catch (e) {
+      showNotice('❌ المتصفح مقدرش ينزّل الملف. جرب من متصفح تاني (كروم مثلًا).');
+      return false;
+    }
+  }
+
+  /* ============ ملف التقويم ICS ============ */
+  function pad2(n) {
+    n = Number(n);
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function icsEscape(text) {
+    return String(text == null ? '' : text)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r\n|\r|\n/g, '\\n');
+  }
+
+  // تقسيم السطر عند 75 بايت من غير ما يقطع حرف عربي في النص
+  function icsFold(line) {
+    const encoder = new TextEncoder();
+    let out = '';
+    let cur = '';
+    let curBytes = 0;
+    let limit = 75;
+    for (const ch of line) {
+      const size = encoder.encode(ch).length;
+      if (curBytes + size > limit) {
+        out += cur + '\r\n ';
+        cur = '';
+        curBytes = 0;
+        limit = 74;
+      }
+      cur += ch;
+      curBytes += size;
+    }
+    return out + cur;
+  }
+
+  function icsLocal(date) {
+    return date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate()) +
+      'T' + pad2(date.getHours()) + pad2(date.getMinutes()) + pad2(date.getSeconds());
+  }
+
+  function icsUTC(date) {
+    return date.getUTCFullYear() + pad2(date.getUTCMonth() + 1) + pad2(date.getUTCDate()) +
+      'T' + pad2(date.getUTCHours()) + pad2(date.getUTCMinutes()) + pad2(date.getUTCSeconds()) + 'Z';
+  }
+
+  function daysCoveredBy(med) {
+    const perDay = dosesPerDayOf(med);
+    const stock = Number(med.stock);
+    let days = (isFinite(stock) && stock > 0) ? Math.floor(stock / perDay) : 30;
+    if (!isFinite(days) || days < 1) { days = 1; }
+    if (days > 90) { days = 90; }
+    return days;
+  }
+
+  // كل مواعيد الجرعات القادمة لدواء واحد
+  function doseDatesFor(med) {
+    const now = new Date();
+    const nowMs = now.getTime();
+    const days = daysCoveredBy(med);
+    const interval = Number(med.interval) || 0;
+    const list = [];
+
+    if (interval > 0) {
+      const stepMs = interval * 3600 * 1000;
+      let t = Number(med.nextTrigger);
+      if (!isFinite(t)) { t = nowMs; }
+      while (t <= nowMs) { t += stepMs; }
+      const count = Math.min(days * dosesPerDayOf(med), 270);
+      for (let i = 0; i < count; i++) {
+        list.push(new Date(t));
+        t += stepMs;
+      }
+      return list;
+    }
+
+    const parts = String(med.time || '09:00').split(':');
+    const hh = Number(parts[0]) || 0;
+    const mm = Number(parts[1]) || 0;
+    let first = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+    if (first.getTime() <= nowMs) {
+      first = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hh, mm, 0, 0);
+    }
+    for (let d = 0; d < days; d++) {
+      list.push(new Date(first.getFullYear(), first.getMonth(), first.getDate() + d, hh, mm, 0, 0));
+    }
+    return list;
+  }
+
+  function buildICS() {
+    const now = new Date();
+    const stamp = icsUTC(now);
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Dawaok//Dawaok Reminder//AR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + icsEscape('دواؤك - مواعيد الأدوية')
+    ];
+
+    let eventCount = 0;
+    meds.forEach(function (med) {
+      const dates = doseDatesFor(med);
+      const summary = 'الدواء: ' + med.name;
+      const details = (med.instruction ? med.instruction : '') + '\nمن تطبيق دواؤك';
+
+      dates.forEach(function (dt, i) {
+        const end = new Date(dt.getTime() + 10 * 60 * 1000);
+        const uid = 'dawaok-' + med.id + '-' + icsLocal(dt) + '-' + i + '@dawaok.local';
+        lines.push('BEGIN:VEVENT');
+        lines.push('UID:' + icsEscape(uid));
+        lines.push('DTSTAMP:' + stamp);
+        lines.push('DTSTART:' + icsLocal(dt));
+        lines.push('DTEND:' + icsLocal(end));
+        lines.push('SUMMARY:' + icsEscape(summary));
+        lines.push('DESCRIPTION:' + icsEscape(details));
+        lines.push('TRANSP:TRANSPARENT');
+        lines.push('BEGIN:VALARM');
+        lines.push('ACTION:DISPLAY');
+        lines.push('DESCRIPTION:' + icsEscape('حان الآن موعد الدواء: ' + med.name + (med.instruction ? ' - ' + med.instruction : '')));
+        lines.push('TRIGGER:PT0M');
+        lines.push('END:VALARM');
+        lines.push('END:VEVENT');
+        eventCount++;
+      });
+    });
+
+    lines.push('END:VCALENDAR');
+    return { text: lines.map(icsFold).join('\r\n') + '\r\n', events: eventCount };
+  }
+
+  function exportICS() {
+    if (!meds.length) {
+      showNotice('⚠️ مفيش أدوية مضافة. ضيف دواء الأول من لوحة الابن.');
+      return;
+    }
+    const built = buildICS();
+    if (!built.events) {
+      showNotice('⚠️ مفيش مواعيد قادمة تتحط في التقويم. راجع مواعيد الأدوية.');
+      return;
+    }
+    if (downloadFile('dawaok.ics', built.text, 'text/calendar')) {
+      showNotice('✅ تم تنزيل ملف التقويم (' + built.events + ' ميعاد). افتحه وضيفه على تقويم تليفون الوالد.', true);
+    }
+  }
+
+  /* ============ نسخة احتياطية ============ */
+  function exportBackup() {
+    if (!meds.length) {
+      showNotice('⚠️ مفيش أدوية مضافة، مفيش حاجة تتصدر.');
+      return;
+    }
+    const data = {
+      app: 'Dawaok',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      meds: meds
+    };
+    if (downloadFile('dawaok-backup.json', JSON.stringify(data, null, 2), 'application/json')) {
+      showNotice('✅ تم تنزيل النسخة الاحتياطية (dawaok-backup.json). احتفظ بيها بره الموبايل.', true);
+    }
+  }
+
+  function pickBackupFile() {
+    const input = document.getElementById('backupInput');
+    input.value = '';
+    input.click();
+  }
+
+  function cleanImportedMed(m, index) {
+    if (!m || typeof m !== 'object') { return null; }
+    const name = typeof m.name === 'string' ? m.name.trim() : '';
+    if (!name) { return null; }
+    const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(m.time)) ? String(m.time) : '09:00';
+    const intervalNum = Number(m.interval);
+    const interval = (intervalNum === 8 || intervalNum === 12) ? intervalNum : 0;
+    const stockNum = Number(m.stock);
+    const stock = isFinite(stockNum) ? Math.max(0, Math.round(stockNum)) : 30;
+    const nextNum = Number(m.nextTrigger);
+    const nextTrigger = isFinite(nextNum) && nextNum > 0 ? nextNum : calculateNextTrigger(time, interval);
+    const idNum = Number(m.id);
+    const image = (typeof m.image === 'string' && /^data:image\//.test(m.image)) ? m.image : null;
+    return {
+      id: isFinite(idNum) && idNum > 0 ? idNum : Date.now() + index,
+      name: name.slice(0, 60),
+      instruction: typeof m.instruction === 'string' ? m.instruction.slice(0, 60) : 'بعد الفطار',
+      time: time,
+      interval: interval,
+      stock: stock,
+      image: image,
+      nextTrigger: nextTrigger
+    };
+  }
+
+  function importBackup(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) { return; }
+
+    const reader = new FileReader();
+    reader.onerror = function () {
+      showNotice('❌ مقدرتش أقرأ الملف. جرب تختار الملف تاني.');
+    };
+    reader.onload = function (evt) {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(String(evt.target.result));
+      } catch (e) {
+        showNotice('❌ الملف مش نسخة احتياطية صحيحة (مش JSON سليم).');
+        return;
+      }
+      let list = null;
+      if (Array.isArray(parsed)) {
+        list = parsed;
+      } else if (parsed && Array.isArray(parsed.meds)) {
+        list = parsed.meds;
+      }
+      if (!list) {
+        showNotice('❌ الملف مش نسخة احتياطية صحيحة (مفيش قائمة أدوية).');
+        return;
+      }
+
+      const clean = [];
+      for (let i = 0; i < list.length; i++) {
+        const item = cleanImportedMed(list[i], i);
+        if (item) { clean.push(item); }
+      }
+      if (!clean.length) {
+        showNotice('❌ الملف مافيهوش أدوية صالحة. مغيرتش حاجة.');
+        return;
+      }
+
+      const question = 'هيتم استبدال الأدوية الحالية (' + meds.length + ') بـ ' + clean.length +
+        ' دواء من النسخة. متأكد؟';
+      if (!window.confirm(question)) { return; }
+
+      meds = clean;
+      const saved = saveToStorage();
+      if (currentMode === 'ADMIN') { renderAdminList(); } else { renderSeniorHome(); }
+      if (saved) {
+        showNotice('✅ تم استرجاع ' + clean.length + ' دواء من النسخة الاحتياطية.', true);
+      }
+    };
+    reader.readAsText(file);
+  }
+
   // فحص المواعيد كل 15 ثانية أثناء فتح التطبيق
   setInterval(() => {
     if (activeAlarmMedId) return;
@@ -404,6 +789,13 @@
   }, 15000);
 
   renderSeniorHome();
+
+  // تسجيل service worker عشان التطبيق يفتح من غير إنترنت
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
 </script>
 </body>
 </html>
