@@ -133,8 +133,6 @@ All rights reserved.
       <input type="file" id="backupInput" accept="application/json,.json,text/plain" class="hidden" onchange="importBackup(event)" />
     </div>
 
-    <button class="btn-outline" style="width:100%; min-height:56px; font-size:17px; margin-bottom:6px;" onclick="runSelfTest()">تشغيل اختبار شامل للتطبيق (Test All)</button>
-
     <div class="app-credit">
       <div>Created by Karim Mostafa</div>
     </div>
@@ -228,15 +226,6 @@ All rights reserved.
     <p style="font-size:19px; font-weight:700; line-height:1.6; margin:0;">تم تسجيل الجرعة. جاري فتح واتساب لإبلاغ ابنك...</p>
     <div id="waSendBtns"></div>
     <button style="background:none; border:none; color:#64748B; font-size:16px; font-weight:800; text-decoration:underline; margin-top:14px; padding:8px; cursor:pointer;" onclick="closeWaModal()">إغلاق</button>
-  </div>
-</div>
-
-<!-- نافذة تقرير الاختبار الشامل -->
-<div id="testModal" class="modal-overlay hidden">
-  <div class="modal-box" style="text-align:right;">
-    <h2 style="margin-top:0; text-align:center; font-size:24px;">تقرير الاختبار الشامل</h2>
-    <div id="testResults" style="font-size:17px; font-weight:800;"></div>
-    <button class="btn-green" style="min-height:56px; font-size:19px; margin-top:14px;" onclick="document.getElementById('testModal').classList.add('hidden')">تمام</button>
   </div>
 </div>
 
@@ -505,118 +494,6 @@ All rights reserved.
 
   var waAutoTimer = null;
   var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:26px;height:26px;flex-shrink:0;"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .9.9-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/><path d="M16.9 14.1c-.3-.1-1.6-.8-1.9-.9-.3-.1-.5-.1-.6.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2.1-1.3-.8-.7-1.3-1.6-1.4-1.9-.1-.3 0-.4.1-.5.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.6-1.6-.9-2.1-.2-.6-.5-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.7 1.2 2.9.1.2 1.9 3 4.7 4.1.7.3 1.2.5 1.6.6.7.2 1.3.2 1.7.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.2-1.3-.1-.2-.2-.2-.5-.4z"/></svg>';
-  var testAllRunning = false;
-
-  function testRow(ok, label, note) {
-    var row = document.createElement('div');
-    row.style.cssText = 'display:flex; gap:8px; align-items:flex-start; padding:9px 0; border-bottom:1px solid #E2E8F0;';
-    var icon = document.createElement('span');
-    icon.style.cssText = 'font-weight:900; font-size:20px; line-height:1.3; color:' + (ok ? '#1B873F' : '#B91C1C') + ';';
-    icon.textContent = ok ? '\u2713' : '\u2715';
-    var body = document.createElement('div');
-    body.style.cssText = 'flex:1; line-height:1.6;';
-    body.textContent = label;
-    if (note) {
-      var small = document.createElement('div');
-      small.style.cssText = 'font-size:15px; font-weight:700; color:#64748B; margin-top:2px;';
-      small.textContent = note;
-      body.appendChild(small);
-    }
-    row.appendChild(icon);
-    row.appendChild(body);
-    return row;
-  }
-
-  function runSelfTest() {
-    var results = [];
-    var testId = -Date.now();
-    var before = meds.length;
-    testAllRunning = true;
-
-    var now = new Date();
-    var testTime = (now.getHours() < 10 ? '0' : '') + now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
-    var testMed = {
-      id: testId,
-      name: 'بنادول اختبار',
-      instruction: 'قرص واحد — بعد الفطار',
-      time: testTime,
-      interval: 0,
-      stock: 5,
-      image: null,
-      nextTrigger: Date.now() + 5000
-    };
-
-    try {
-      meds.push(testMed);
-      saveToStorage();
-      var stored = loadFromStorage().filter(function (m) { return m.id === testId; });
-      results.push({ ok: stored.length === 1, label: 'إضافة دواء تجريبي وحفظه في التخزين', note: stored.length === 1 ? 'الاسم: بنادول اختبار، المخزون: 5 أقراص' : 'الدواء ماتحفظش في التخزين' });
-    } catch (e) {
-      results.push({ ok: false, label: 'إضافة دواء تجريبي وحفظه في التخزين', note: e.message });
-    }
-
-    try {
-      var hasTTS = 'speechSynthesis' in window;
-      if (hasTTS) { speakArabic('ميعاد بنادول اختبار، قرص واحد بعد الفطار'); }
-      results.push({ ok: hasTTS, label: 'النطق الصوتي (TTS)', note: hasTTS ? (arVoice ? 'الصوت المستخدم: ' + arVoice.name : 'محرك النظام هو اللي بينطق') : 'المتصفح مش بيدعم النطق' });
-    } catch (e) {
-      results.push({ ok: false, label: 'النطق الصوتي (TTS)', note: e.message });
-    }
-
-    try {
-      var num = waAdminNumber();
-      var link = waLinkFor(num, 'اختبار من تطبيق دواؤك');
-      var okWa = /^https:\/\/wa\.me\/\d{8,15}\?text=/.test(link);
-      results.push({
-        ok: okWa,
-        label: 'تكوين رابط واتساب (wa.me)',
-        note: !num ? 'مفيش رقم محفوظ — الرابط هيفتح واتساب من غير رقم' : (okWa ? 'الرقم: ' + num + ' — الرابط سليم' : 'الرابط فيه مشكلة')
-      });
-    } catch (e) {
-      results.push({ ok: false, label: 'تكوين رابط واتساب (wa.me)', note: e.message });
-    }
-
-    try {
-      var ics = buildICS();
-      var okIcs = !!ics && typeof ics.text === 'string' && ics.text.indexOf('BEGIN:VCALENDAR') === 0 && ics.text.indexOf('بنادول اختبار') !== -1;
-      results.push({ ok: okIcs, label: 'توليد ملف التقويم (.ics)', note: okIcs ? 'اتولد بنجاح وفيه ' + ics.events + ' موعد' : 'الملف ناقص أو مش سليم' });
-    } catch (e) {
-      results.push({ ok: false, label: 'توليد ملف التقويم (.ics)', note: e.message });
-    }
-
-    try {
-      var payload = JSON.stringify({ app: 'Dawaok', version: 2, exportedAt: new Date().toISOString(), meds: meds }, null, 2);
-      var back = JSON.parse(payload);
-      var okJson = back && back.app === 'Dawaok' && back.meds.length === meds.length && typeof downloadFile === 'function';
-      results.push({ ok: okJson, label: 'النسخة الاحتياطية (JSON)', note: okJson ? 'التصدير سليم وفيه ' + meds.length + ' دواء' : 'التصدير فيه مشكلة' });
-    } catch (e) {
-      results.push({ ok: false, label: 'النسخة الاحتياطية (JSON)', note: e.message });
-    }
-
-    try {
-      meds = meds.filter(function (m) { return m.id !== testId; });
-      saveToStorage();
-      var left = loadFromStorage().filter(function (m) { return m.id === testId; }).length;
-      results.push({ ok: left === 0 && meds.length === before, label: 'حذف الدواء التجريبي', note: left === 0 ? 'اتشال والبيانات رجعت زي ما كانت' : 'الدواء التجريبي لسه موجود' });
-    } catch (e) {
-      results.push({ ok: false, label: 'حذف الدواء التجريبي', note: e.message });
-    }
-
-    testAllRunning = false;
-    renderAdminList();
-    renderSeniorHome();
-
-    var box = document.getElementById('testResults');
-    box.innerHTML = '';
-    var passed = results.filter(function (r) { return r.ok; }).length;
-    var head = document.createElement('div');
-    head.style.cssText = 'text-align:center; font-size:19px; font-weight:900; margin-bottom:6px; color:' + (passed === results.length ? '#1B873F' : '#B45309') + ';';
-    head.textContent = passed + ' من ' + results.length + ' خطوات ناجحة';
-    box.appendChild(head);
-    results.forEach(function (r) { box.appendChild(testRow(r.ok, r.label, r.note)); });
-    document.getElementById('testModal').classList.remove('hidden');
-  }
-
   function closeWaModal() { clearTimeout(waAutoTimer); document.getElementById('waModal').classList.add('hidden'); }
 
   function toggleMode() {
@@ -1135,7 +1012,7 @@ All rights reserved.
 
   // فحص المواعيد كل 15 ثانية أثناء فتح التطبيق
   setInterval(() => {
-    if (activeAlarmMedId || testAllRunning) return;
+    if (activeAlarmMedId) return;
     const now = Date.now();
     const due = meds.find(m => m.nextTrigger <= now);
     if (due) triggerAlarm(due.id);
