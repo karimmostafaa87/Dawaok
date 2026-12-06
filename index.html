@@ -41,6 +41,7 @@ All rights reserved.
     .med-item.low-stock { border-color: #DC2626; background: #FEF2F2; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .modal-box { background: #FFF; border: 3px solid #000; border-radius: 20px; padding: 20px; width: 100%; max-width: 460px; text-align: center; }
+    .btn-danger { background: #FFF; color: #B91C1C; border: 2.5px solid #B91C1C; border-radius: 14px; font-weight: 800; cursor: pointer; }
     .btn-wa { background: #25D366; color: #FFF; border: none; border-radius: 14px; width: 100%; min-height: 68px; font-size: 22px; font-weight: 900; cursor: pointer; margin-top: 12px; }
     .alarm-screen { position: fixed; inset: 0; background: #FFF; z-index: 1000; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
     .app-credit { direction: ltr; text-align: center; font-size: 13px; line-height: 1.8; color: #6B7280; margin: 22px 0 10px; }
@@ -87,21 +88,35 @@ All rights reserved.
     <div id="medsList"></div>
 
     <div class="card">
-      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📅 تنبيه على تقويم الموبايل</div>
-      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">بينزّل ملف تقويم فيه ميعاد كل جرعة لكل دواء. ضيفه مرة واحدة على تليفون الوالد، والتليفون نفسه يرن في الميعاد حتى لو التطبيق مقفول.</p>
-      <button class="btn-outline" style="width:100%; min-height:60px; font-size:20px;" onclick="exportICS()">نزّل ملف التقويم (dawaok.ics)</button>
-      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">العدد محسوب من مخزون كل علبة: لو العلبة فيها ٣٠ قرص وجرعة واحدة في اليوم، التقويم بيغطي ٣٠ يوم.</p>
+      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📱 رقم واتساب المسؤول</div>
+      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">الرقم اللي توصله رسالة "تم تناول الدواء" كل مرة، عشان تتأكد إن الجرعة اتاخدت فعلًا.</p>
+      <div style="display:flex; gap:8px; align-items:stretch;">
+        <select id="waCountry" style="max-width:140px; padding:12px; font-size:17px; font-weight:800; border:2.5px solid #000; border-radius:12px; background:#FFF;">
+          <option value="20" selected>مصر +20</option>
+          <option value="216">تونس +216</option>
+          <option value="966">السعودية +966</option>
+          <option value="971">الإمارات +971</option>
+          <option value="965">الكويت +965</option>
+          <option value="974">قطر +974</option>
+          <option value="962">الأردن +962</option>
+          <option value="1">أمريكا +1</option>
+        </select>
+        <input type="tel" id="waAdminInput" inputmode="numeric" placeholder="1012345678" style="flex:1; min-width:0;" />
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="waSaveBtn" class="btn-green" style="flex:2; min-height:58px; font-size:19px;" onclick="saveWaNumbers()">حفظ الرقم</button>
+        <button class="btn-danger" style="flex:1; min-height:58px; font-size:17px;" onclick="clearWaNumbers()">مسح</button>
+      </div>
+      <button class="btn-outline" style="width:100%; min-height:52px; font-size:17px; margin-top:10px;" onclick="sendWaTest()">إرسال رسالة تجريبية</button>
+      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">اكتب الرقم زي ما هو — إحنا بنشيل الصفر والمسافات و + لوحدنا.</p>
     </div>
 
     <div class="card">
-      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📱 رقم واتساب المسؤول</div>
-      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">الرقم اللي توصله رسالة "تم تناول الدواء" كل مرة، عشان تتأكد إن الجرعة اتاخدت فعلًا.</p>
-      <input type="tel" id="waAdminInput" inputmode="numeric" placeholder="مثال: 201012345678" />
-      <div style="display:flex; gap:10px; margin-top:12px;">
-        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="saveWaNumbers()">حفظ الرقم</button>
-        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="clearWaNumbers()">مسح</button>
-      </div>
-      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">بالكود الدولي من غير + ومن غير مسافات.</p>
+      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📅 تنبيه على تقويم الموبايل</div>
+      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">بينزّل ملف فيه ميعاد كل جرعة لكل دواء. ضيفه مرة واحدة على تليفون الوالد، والتليفون نفسه يرن في الميعاد حتى لو التطبيق مقفول.</p>
+      <button class="btn-green" style="min-height:60px; font-size:20px;" onclick="exportICS()">إضافة المواعيد لتقويم الموبايل</button>
+      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:12px 0 0; line-height:1.7;">١. دوس الزرار الأخضر ونزّل الملف.<br>٢. افتح الملف من التنزيلات ودوس "إضافة" أو "Add All".</p>
+      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:8px 0 0; line-height:1.6;">العدد محسوب من مخزون كل علبة: لو العلبة فيها ٣٠ قرص وجرعة واحدة في اليوم، التقويم بيغطي ٣٠ يوم.</p>
     </div>
 
     <div class="card">
@@ -411,17 +426,51 @@ All rights reserved.
     if (!n) { n = readNum('dawaok_wa_number'); }
     return n;
   }
+  function normalizePhone(raw, code) {
+    var d = (raw || '').replace(/[^0-9]/g, '');
+    if (d.indexOf('00') === 0) { d = d.slice(2); }
+    if (d.indexOf(code) === 0 && d.length > code.length + 6) { return d; }
+    d = d.replace(/^0+/, '');
+    return code + d;
+  }
+  function fillWaFields(full) {
+    var sel = document.getElementById('waCountry');
+    var inp = document.getElementById('waAdminInput');
+    if (!sel || !inp) { return; }
+    full = (full || '').replace(/[^0-9]/g, '');
+    inp.value = full;
+    if (!full) { return; }
+    var opts = sel.options;
+    for (var i = 0; i < opts.length; i++) {
+      var c = opts[i].value;
+      if (full.indexOf(c) === 0 && full.length > c.length + 6) {
+        sel.value = c;
+        inp.value = full.slice(c.length);
+        return;
+      }
+    }
+  }
   function saveWaNumbers() {
+    var code = document.getElementById('waCountry').value;
     var el = document.getElementById('waAdminInput');
-    var a = (el.value || '').replace(/[^0-9]/g, '');
-    if (a.length < 8) { alert('اكتب الرقم بالكود الدولي، مثال: 201012345678'); return; }
+    var full = normalizePhone(el.value, code);
+    if (full.length < 10) { alert('الرقم ناقص — راجع الرقم وجرب تاني'); return; }
     try {
-      localStorage.setItem(WA_ADMIN_KEY, a);
+      localStorage.setItem(WA_ADMIN_KEY, full);
       localStorage.removeItem('dawaok_wa_number');
       localStorage.removeItem(WA_PATIENT_KEY);
     } catch (e) {}
-    el.value = a;
-    alert('تم حفظ الرقم ✅');
+    fillWaFields(full);
+    var btn = document.getElementById('waSaveBtn');
+    if (btn) {
+      btn.textContent = 'تم الحفظ ✓';
+      setTimeout(function () { btn.textContent = 'حفظ الرقم'; }, 2000);
+    }
+  }
+  function sendWaTest() {
+    var n = waAdminNumber();
+    if (!n) { alert('احفظ الرقم الأول'); return; }
+    window.open(waLinkFor(n, 'رسالة تجريبية من تطبيق دواؤك ✅ كده الرقم شغال والتنبيهات هتوصلك هنا.'), '_blank');
   }
   function clearWaNumbers() {
     try {
@@ -443,7 +492,7 @@ All rights reserved.
     document.getElementById('seniorView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
     document.getElementById('addView').classList.add('hidden');
-    var waA = document.getElementById('waAdminInput'); if (waA) waA.value = waAdminNumber();
+    fillWaFields(waAdminNumber());
     renderAdminList();
   }
 
