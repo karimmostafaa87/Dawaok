@@ -385,14 +385,45 @@ All rights reserved.
     return Number(med.interval) == 8 ? 3 : (Number(med.interval) == 12 ? 2 : 1);
   }
 
-  function speakArabic(text) {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ar-SA';
-      utter.rate = 0.85;
-      window.speechSynthesis.speak(utter);
+  var arVoice = null;
+  function pickArabicVoice() {
+    if (!('speechSynthesis' in window)) { return; }
+    var voices = window.speechSynthesis.getVoices() || [];
+    var wanted = ['ar-eg', 'ar-sa'];
+    var found = null;
+    for (var i = 0; i < wanted.length && !found; i++) {
+      for (var j = 0; j < voices.length; j++) {
+        var lang = (voices[j].lang || '').replace('_', '-').toLowerCase();
+        if (lang.indexOf(wanted[i]) === 0) { found = voices[j]; break; }
+      }
     }
+    if (!found) {
+      for (var k = 0; k < voices.length; k++) {
+        if ((voices[k].lang || '').toLowerCase().indexOf('ar') === 0) { found = voices[k]; break; }
+      }
+    }
+    arVoice = found;
+  }
+  if ('speechSynthesis' in window) {
+    pickArabicVoice();
+    window.speechSynthesis.onvoiceschanged = pickArabicVoice;
+  }
+
+  function cleanSpeech(text) {
+    return (text || '').replace(/\s*—\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function speakArabic(text) {
+    if (!('speechSynthesis' in window)) { return; }
+    var synth = window.speechSynthesis;
+    synth.cancel();
+    if (synth.paused) { synth.resume(); }
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'ar-EG';
+    if (arVoice) { utter.voice = arVoice; }
+    utter.rate = 0.9;
+    utter.volume = 1.0;
+    setTimeout(function () { synth.speak(utter); }, 100);
   }
 
   /* ============ الشاشات ============ */
@@ -416,7 +447,7 @@ All rights reserved.
 
   function speakNextMed() {
     if (!meds[0]) return;
-    speakArabic(`الدواء القادم هو ${meds[0].name}، ${meds[0].instruction}`);
+    speakArabic(`ميعاد ${meds[0].name}، ${cleanSpeech(meds[0].instruction)}`);
   }
 
   function takeCurrentMed() {
@@ -686,7 +717,7 @@ All rights reserved.
       : '<svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><path d="M12 7.5v9"/></svg>';
     document.getElementById('alarmScreen').classList.remove('hidden');
 
-    const phrase = `حان الآن موعد ${med.name}، ${med.instruction}`;
+    const phrase = `ميعاد ${med.name}، ${cleanSpeech(med.instruction)}`;
     speakArabic(phrase);
     clearInterval(speechTimer);
     speechTimer = setInterval(() => speakArabic(phrase), 9000);
