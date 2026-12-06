@@ -78,6 +78,7 @@ All rights reserved.
         <div class="med-img-box" id="nextMedImgBox">💊</div>
         <div class="med-title" id="nextMedName">اسم الدواء</div>
         <p class="med-inst" id="nextMedInst">التعليمات</p>
+        <p id="nextMedLast" style="text-align:center; font-size:17px; font-weight:800; color:#64748B; margin:10px 0 0;">لسه ماتاخدتش ولا مرة</p>
       </div>
 
       <button class="btn-voice" onclick="speakNextMed()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#14532D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>انطق اسم الدواء بصوت عالٍ</button>
@@ -440,6 +441,9 @@ All rights reserved.
     document.getElementById('nextMedTime').textContent = 'الساعة ' + formatArabicTime(next.nextTrigger);
     document.getElementById('nextMedName').textContent = next.name;
     document.getElementById('nextMedInst').textContent = next.instruction;
+    document.getElementById('nextMedLast').textContent = next.lastTaken
+      ? 'آخر جرعة اتاخدت: ' + formatArabicTime(next.lastTaken)
+      : 'لسه ماتاخدتش ولا مرة';
     document.getElementById('nextMedImgBox').innerHTML = next.image
       ? `<img src="${next.image}" alt="${next.name}" />`
       : '<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/><path d="M12 7.5v9"/></svg>';
@@ -460,6 +464,7 @@ All rights reserved.
     if (idx === -1) return;
     const med = meds[idx];
     med.stock = Math.max(0, med.stock - 1);
+    med.lastTaken = Date.now();
     med.nextTrigger = calculateNextTrigger(med.time, Number(med.interval), Number(med.interval) > 0);
     saveToStorage();
     renderSeniorHome();
@@ -688,6 +693,9 @@ All rights reserved.
           <div style="font-size:18px; margin:6px 0;">${m.instruction}</div>
           <div style="font-weight:900; color:${stockColor};">
             ${stockText}
+          </div>
+          <div style="font-size:16px; font-weight:800; color:#64748B; margin-top:4px;">
+            ${m.lastTaken ? 'آخر جرعة اتاخدت: ' + formatArabicTime(m.lastTaken) : 'لسه ماتاخدتش ولا مرة'}
           </div>
           <div style="display:flex; gap:8px; margin-top:10px;">
             <button class="btn-outline" style="flex:1; font-size:16px;" onclick="triggerAlarm(${m.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> تجربة المنبه</button>
