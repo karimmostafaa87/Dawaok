@@ -94,14 +94,14 @@ All rights reserved.
     </div>
 
     <div class="card">
-      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📱 رقم واتساب الأسرة</div>
-      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">اكتب رقم الواتساب اللي توصله رسالة "تم تناول الدواء" على طول، بدل ما تختار من الكونتاكتس كل مرة.</p>
-      <input type="tel" id="waNumberInput" inputmode="numeric" placeholder="مثال: 201012345678" />
+      <div style="font-size:21px; font-weight:900; margin-bottom:8px;">📱 رقم واتساب المسؤول</div>
+      <p style="font-size:17px; font-weight:700; margin:0 0 12px; line-height:1.6;">الرقم اللي توصله رسالة "تم تناول الدواء" كل مرة، عشان تتأكد إن الجرعة اتاخدت فعلًا.</p>
+      <input type="tel" id="waAdminInput" inputmode="numeric" placeholder="مثال: 201012345678" />
       <div style="display:flex; gap:10px; margin-top:12px;">
-        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="saveWaNumber()">حفظ الرقم</button>
-        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="clearWaNumber()">مسح الرقم</button>
+        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="saveWaNumbers()">حفظ الرقم</button>
+        <button class="btn-outline" style="flex:1; min-height:56px; font-size:17px;" onclick="clearWaNumbers()">مسح</button>
       </div>
-      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">اكتبه بالكود الدولي من غير + ومن غير مسافات.</p>
+      <p style="font-size:15px; font-weight:700; color:#4B5563; margin:10px 0 0; line-height:1.6;">بالكود الدولي من غير + ومن غير مسافات.</p>
     </div>
 
     <div class="card">
@@ -176,7 +176,7 @@ All rights reserved.
   <div class="modal-box">
     <h2 style="color:#1B873F; font-size:28px; margin-top:0;">بارك الله في صحتك ✓</h2>
     <p style="font-size:22px; font-weight:700;">تم تسجيل الجرعة بنجاح. هل تريد إرسال رسالة طمأنة للعائلة على واتساب؟</p>
-    <button class="btn-wa" id="sendWaBtn">📲 إرسال على واتساب الآن</button>
+    <div id="waSendBtns"></div>
     <button class="btn-outline" style="width:100%; margin-top:12px;" onclick="closeWaModal()">إغلاق</button>
   </div>
 </div>
@@ -355,10 +355,14 @@ All rights reserved.
       : '';
     const msg = `✅ تم تناول دواء (${med.name}) الساعة ${timeNow} - باقي في العلبة ${med.stock} قرص.${warning}`;
 
-    document.getElementById('sendWaBtn').onclick = () => {
-      closeWaModal();
-      window.open(waLink(msg), '_blank');
-    };
+    var box = document.getElementById('waSendBtns');
+    box.innerHTML = '';
+    var adminNum = waAdminNumber();
+    var btn = document.createElement('button');
+    btn.className = 'btn-wa';
+    btn.textContent = adminNum ? '📲 إرسال للمسؤول على واتساب' : '📲 إرسال على واتساب الآن';
+    btn.onclick = function () { closeWaModal(); window.open(waLinkFor(adminNum, msg), '_blank'); };
+    box.appendChild(btn);
     document.getElementById('waModal').classList.remove('hidden');
   }
 
@@ -397,27 +401,39 @@ All rights reserved.
     renderSeniorHome();
   }
 
-  var WA_KEY = 'dawaok_wa_number';
-  function waNumber() {
-    try { return (localStorage.getItem(WA_KEY) || '').replace(/[^0-9]/g, ''); } catch (e) { return ''; }
+  var WA_ADMIN_KEY = 'dawaok_wa_admin';
+  var WA_PATIENT_KEY = 'dawaok_wa_patient';
+  function readNum(key) {
+    try { return (localStorage.getItem(key) || '').replace(/[^0-9]/g, ''); } catch (e) { return ''; }
   }
-  function saveWaNumber() {
-    var el = document.getElementById('waNumberInput');
-    var n = (el.value || '').replace(/[^0-9]/g, '');
-    if (n.length < 8) { alert('اكتب الرقم بالكود الدولي، مثال: 201012345678'); return; }
-    try { localStorage.setItem(WA_KEY, n); } catch (e) {}
-    el.value = n;
+  function waAdminNumber() {
+    var n = readNum(WA_ADMIN_KEY);
+    if (!n) { n = readNum('dawaok_wa_number'); }
+    return n;
+  }
+  function saveWaNumbers() {
+    var el = document.getElementById('waAdminInput');
+    var a = (el.value || '').replace(/[^0-9]/g, '');
+    if (a.length < 8) { alert('اكتب الرقم بالكود الدولي، مثال: 201012345678'); return; }
+    try {
+      localStorage.setItem(WA_ADMIN_KEY, a);
+      localStorage.removeItem('dawaok_wa_number');
+      localStorage.removeItem(WA_PATIENT_KEY);
+    } catch (e) {}
+    el.value = a;
     alert('تم حفظ الرقم ✅');
   }
-  function clearWaNumber() {
-    try { localStorage.removeItem(WA_KEY); } catch (e) {}
-    var el = document.getElementById('waNumberInput');
-    if (el) el.value = '';
+  function clearWaNumbers() {
+    try {
+      localStorage.removeItem(WA_ADMIN_KEY);
+      localStorage.removeItem(WA_PATIENT_KEY);
+      localStorage.removeItem('dawaok_wa_number');
+    } catch (e) {}
+    var a = document.getElementById('waAdminInput'); if (a) a.value = '';
   }
-  function waLink(text) {
-    var n = waNumber();
-    return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text)
-             : 'https://wa.me/?text=' + encodeURIComponent(text);
+  function waLinkFor(num, text) {
+    return num ? 'https://wa.me/' + num + '?text=' + encodeURIComponent(text)
+               : 'https://wa.me/?text=' + encodeURIComponent(text);
   }
 
   function showAdmin() {
@@ -427,8 +443,7 @@ All rights reserved.
     document.getElementById('seniorView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
     document.getElementById('addView').classList.add('hidden');
-    var waEl = document.getElementById('waNumberInput');
-    if (waEl) waEl.value = waNumber();
+    var waA = document.getElementById('waAdminInput'); if (waA) waA.value = waAdminNumber();
     renderAdminList();
   }
 
