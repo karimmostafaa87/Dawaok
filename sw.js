@@ -1,5 +1,5 @@
 // دواؤك - service worker
-var CACHE_NAME = 'dawaok-v2';
+var CACHE_NAME = 'dawaok-v3';
 var ASSETS = [
   './',
   './index.html',
